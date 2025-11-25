@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PPA 거래 플랫폼
 
-## Getting Started
+PPA(전력구매계약) 거래 플랫폼 관리 시스템입니다.
 
-First, run the development server:
+## 기능
+
+1. **발전사업자 정보 등록 관리 시스템**
+   - 사업자 기본 정보 등록 및 관리
+   - 발전소 정보 및 발전용량 등록
+   - 발전사업허가 정보 관리
+   - 사업자 정보 수정 및 이력 관리
+
+2. **RE100 수요기업 정보 등록 및 관리 시스템**
+   - 기업 기본 정보 등록 및 관리
+   - 전력 사용량 정보 관리
+   - RE100 목표 및 달성 현황 관리
+   - 기업 정보 수정 및 이력 관리
+
+3. **PPA 계약서 등록 및 관리 시스템**
+   - 체결된 PPA 계약서 등록 및 저장
+   - 계약서 양식 템플릿 업로드 관리
+   - 계약 기간 및 조건 정보 관리
+   - 계약서 조회 및 다운로드 기능
+
+4. **계약 이행 모니터링 시스템**
+   - 월별 공급량/사용량 집계
+   - 계약 이행률 모니터링 대시보드
+   - 계약 만료 예정 알림
+   - 이행 현황 리포트 생성
+   - 계약 당사자 및 관리자 권한 관리
+
+5. **정산 관리 시스템**
+   - 월별 정산 금액 계산
+   - 정산 내역 관리 및 조회
+   - 미수금 현황 관리
+   - 정산 리포트 생성
+
+## 설치 및 실행
+
+### 필수 패키지 설치
+
+```bash
+npm install better-sqlite3 bcryptjs @types/better-sqlite3 @types/bcryptjs
+```
+
+### 개발 서버 실행
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 [http://localhost:3000](http://localhost:3000)을 열어 확인하세요.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 데이터베이스
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+SQLite를 사용하며, `data/ppa_trade.db` 파일에 저장됩니다. 
+애플리케이션 실행 시 자동으로 데이터베이스와 테이블이 생성됩니다.
 
-## Learn More
+## 초기 사용자 생성
 
-To learn more about Next.js, take a look at the following resources:
+초기 사용자를 생성하려면 데이터베이스에 직접 추가하거나, API를 통해 등록할 수 있습니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 기술 스택
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- SQLite (better-sqlite3)
+- bcryptjs

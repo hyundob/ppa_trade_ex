@@ -1,65 +1,136 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+
+interface DashboardStats {
+  generatorCount: number;
+  buyerCount: number;
+  activeContractCount: number;
+  expiringContractCount: number;
+  totalCapacity: number;
+  pendingSettlements: number;
+}
+
+export default function Dashboard() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/dashboard/stats')
+      .then((res) => res.json())
+      .then((data) => {
+        setStats(data.stats);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Error fetching stats:', err);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
+
+  const statCards = [
+    { label: '등록된 발전사업자', value: stats?.generatorCount || 0, color: 'blue' },
+    { label: '등록된 RE100 수요기업', value: stats?.buyerCount || 0, color: 'green' },
+    { label: '활성 계약', value: stats?.activeContractCount || 0, color: 'purple' },
+    { label: '만료 예정 계약 (30일 이내)', value: stats?.expiringContractCount || 0, color: 'yellow' },
+    { label: '총 발전용량 (kW)', value: stats?.totalCapacity?.toLocaleString() || 0, color: 'indigo' },
+    { label: '정산 대기 건수', value: stats?.pendingSettlements || 0, color: 'red' },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900">대시보드</h1>
+        <p className="mt-2 text-sm text-gray-600">PPA 거래 플랫폼 현황을 한눈에 확인하세요</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {statCards.map((card, index) => (
+          <div
+            key={index}
+            className="bg-white overflow-hidden shadow rounded-lg"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div className="p-5">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <div className={`w-8 h-8 rounded-full bg-${card.color}-100 flex items-center justify-center`}>
+                    <span className={`text-${card.color}-600 text-sm font-bold`}>
+                      {String(card.value).charAt(0)}
+                    </span>
+                  </div>
+                </div>
+                <div className="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt className="text-sm font-medium text-gray-500 truncate">
+                      {card.label}
+                    </dt>
+                    <dd className="text-lg font-semibold text-gray-900">
+                      {card.value}
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Link
+          href="/generators"
+          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
+        >
+          <div className="p-5">
+            <h3 className="text-lg font-medium text-gray-900">발전사업자 관리</h3>
+            <p className="mt-2 text-sm text-gray-500">발전사업자 정보를 등록하고 관리합니다</p>
+          </div>
+        </Link>
+
+        <Link
+          href="/buyers"
+          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
+        >
+          <div className="p-5">
+            <h3 className="text-lg font-medium text-gray-900">RE100 수요기업 관리</h3>
+            <p className="mt-2 text-sm text-gray-500">수요기업 정보와 RE100 목표를 관리합니다</p>
+          </div>
+        </Link>
+
+        <Link
+          href="/contracts"
+          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
+        >
+          <div className="p-5">
+            <h3 className="text-lg font-medium text-gray-900">PPA 계약서 관리</h3>
+            <p className="mt-2 text-sm text-gray-500">체결된 계약서를 등록하고 관리합니다</p>
+          </div>
+        </Link>
+
+        <Link
+          href="/performance"
+          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
+        >
+          <div className="p-5">
+            <h3 className="text-lg font-medium text-gray-900">계약 이행 모니터링</h3>
+            <p className="mt-2 text-sm text-gray-500">계약 이행 현황을 모니터링합니다</p>
+          </div>
+        </Link>
+
+        <Link
+          href="/settlements"
+          className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
+        >
+          <div className="p-5">
+            <h3 className="text-lg font-medium text-gray-900">정산 관리</h3>
+            <p className="mt-2 text-sm text-gray-500">월별 정산 내역을 관리합니다</p>
+          </div>
+        </Link>
+      </div>
     </div>
   );
 }
